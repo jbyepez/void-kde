@@ -34,13 +34,15 @@ if [ -f /etc/default/grub ]; then
 fi
 
 # Actualizar el sistema, añadir repositorios non-free y multilib
+echo "Actualizando sistema ........................."
 sudo xbps-install -Syu xbps
 sudo xbps-install -Sy xmirror
-sudo xmirror --set https://repo-fastly.voidlinux.org/
 sudo xbps-install -Sy void-repo-nonfree void-repo-multilib void-repo-multilib-nonfree
+sudo xmirror --set https://repo-fastly.voidlinux.org/
 sudo xbps-install -Syu
 
 # Instalar los paquetes necesarios y recomendados
+echo "Instalando escritorio ........................."
 sudo xbps-install -Sy \
 kde-plasma kde-baseapps qt5-wayland qt6-wayland plasma-wayland-protocols xorg-server-xwayland mesa-dri xf86-input-libinput NetworkManager \
 pipewire wireplumber alsa-utils fonts-roboto-ttf dejavu-fonts-ttf chromium-qt6 bash-completion
@@ -74,3 +76,5 @@ sudo mkdir -p /etc/skel/.config/autostart
 sudo cp /usr/share/applications/pipewire.desktop /etc/skel/.config/autostart/
 sudo cp /usr/share/applications/pipewire-pulse.desktop /etc/skel/.config/autostart/
 sudo cp /usr/share/applications/wireplumber.desktop /etc/skel/.config/autostart/
+
+echo "Instalación finalizada, puede reiniciar"

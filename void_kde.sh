@@ -18,6 +18,13 @@ if [ -z "$(swapon --show)" ]; then
     sudo mkswap /swapfile
     sudo swapon /swapfile
 
+    # Activar zswap en caliente para esta sesión
+    echo 1      | sudo tee /sys/module/zswap/parameters/enabled
+    echo lzo-rle | sudo tee /sys/module/zswap/parameters/compressor
+    echo zsmalloc | sudo tee /sys/module/zswap/parameters/zpool
+    echo 30     | sudo tee /sys/module/zswap/parameters/max_pool_percent
+    echo 1      | sudo tee /sys/module/zswap/parameters/shrinker_enabled
+
     # Hacer el swapfile persistente en fstab
     if ! grep -q "/swapfile" /etc/fstab; then
         echo "/swapfile none swap sw 0 0" | sudo tee -a /etc/fstab
@@ -36,8 +43,7 @@ fi
 # Actualizar el sistema, añadir repositorios non-free y multilib
 echo "Actualizando sistema ........................."
 sudo xbps-install -Syu xbps
-sudo xbps-install -Sy xmirror
-sudo xbps-install -Sy void-repo-nonfree void-repo-multilib void-repo-multilib-nonfree
+sudo xbps-install -Sy xmirror void-repo-nonfree void-repo-multilib void-repo-multilib-nonfree
 sudo xmirror --set https://repo-fastly.voidlinux.org/
 sudo xbps-install -Syu
 

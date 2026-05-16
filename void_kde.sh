@@ -51,8 +51,8 @@ sudo xbps-install -Syu
 # Instalar los paquetes necesarios y recomendados
 echo "Instalando escritorio ........................."
 sudo xbps-install -Sy \
-kde-plasma kde-baseapps qt5-wayland qt6-wayland xorg-server-xwayland mesa-dri NetworkManager \
-pipewire wireplumber fonts-roboto-ttf dejavu-fonts-ttf chromium-qt6 bash-completion
+kde-plasma kde-baseapps qt5-wayland qt6-wayland xorg-server-xwayland mesa-dri xf86-input-libinput NetworkManager \
+pipewire wireplumber fonts-roboto-ttf dejavu-fonts-ttf chromium-qt6 bash-completion pciutils
 
 # instalar guest tools según el hipervisor detectado
 SYS_VENDOR=$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)
@@ -73,14 +73,14 @@ else
     elif echo "$GPU" | grep -qi "amd\|radeon"; then
         sudo xbps-install -Sy mesa-vaapi mesa-vdpau libva-utils
     elif echo "$GPU" | grep -qi "nvidia"; then
-        sudo xbps-install -Sy nvidia nvidia-vaapi-driver libva-utils
+        sudo xbps-install -Sy nvidia-dkms nvidia-vaapi-driver libva-utils
     fi
 fi
 
 # Habilitar servicios
-sudo ln -s /etc/sv/dbus /var/service/
-sudo ln -s /etc/sv/NetworkManager /var/service/
-sudo ln -s /etc/sv/sddm /var/service/
+[ -e /var/service/dbus ]           || sudo ln -s /etc/sv/dbus /var/service/
+[ -e /var/service/NetworkManager ] || sudo ln -s /etc/sv/NetworkManager /var/service/
+[ -e /var/service/sddm ]           || sudo ln -s /etc/sv/sddm /var/service/
 
 # Copiar los lanzadores de sonido para el usuario actual
 mkdir -p ~/.config/autostart

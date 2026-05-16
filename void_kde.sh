@@ -4,6 +4,7 @@
 # Con hibernación el swap debe ser >= RAM para poder volcar toda la memoria
 # chattr +C desactiva CoW en btrfs (necesario para que el kernel acepte el swapfile)
 # en ext4 chattr +C no tiene efecto, así que es seguro ejecutarlo en cualquier caso
+echo "Configurando swap ........................."
 if [ -z "$(swapon --show)" ]; then
     RAM_MB=$(awk '/MemTotal/ { printf "%d", $2 / 1024 }' /proc/meminfo)
     if [ "$RAM_MB" -le 4096 ]; then
@@ -50,8 +51,8 @@ sudo xbps-install -Syu
 # Instalar los paquetes necesarios y recomendados
 echo "Instalando escritorio ........................."
 sudo xbps-install -Sy \
-kde-plasma kde-baseapps qt5-wayland qt6-wayland plasma-wayland-protocols xorg-server-xwayland mesa-dri xf86-input-libinput NetworkManager \
-pipewire wireplumber alsa-utils fonts-roboto-ttf dejavu-fonts-ttf chromium-qt6 bash-completion
+kde-plasma kde-baseapps qt5-wayland qt6-wayland xorg-server-xwayland mesa-dri NetworkManager \
+pipewire wireplumber fonts-roboto-ttf dejavu-fonts-ttf chromium-qt6 bash-completion
 
 # instalar guest tools según el hipervisor detectado
 SYS_VENDOR=$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)
@@ -64,6 +65,16 @@ elif echo "$SYS_VENDOR" | grep -qi "innotek\|virtualbox"; then
 elif echo "$SYS_VENDOR" | grep -qi "vmware"; then
     sudo xbps-install -Sy open-vm-tools
     [ -e /var/service/vmtoolsd ] || sudo ln -s /etc/sv/vmtoolsd /var/service/
+else
+    # Hardware real: instalar driver VA-API según la GPU detectada
+    GPU=$(lspci 2>/dev/null | grep -i "vga\|3d\|display")
+    if echo "$GPU" | grep -qi "intel"; then
+        sudo xbps-install -Sy intel-media-driver libva-utils
+    elif echo "$GPU" | grep -qi "amd\|radeon"; then
+        sudo xbps-install -Sy mesa-vaapi mesa-vdpau libva-utils
+    elif echo "$GPU" | grep -qi "nvidia"; then
+        sudo xbps-install -Sy nvidia nvidia-vaapi-driver libva-utils
+    fi
 fi
 
 # Habilitar servicios

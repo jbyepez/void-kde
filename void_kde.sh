@@ -33,21 +33,30 @@ if [ -f /etc/default/grub ]; then
     fi
 fi
 
-# Actualizar el sistema
+# Actualizar el sistema, añadir repositorios non-free y multilib
 sudo xbps-install -Syu xbps
+sudo xbps-install -Sy xmirror
+sudo xmirror --set https://repo-fastly.voidlinux.org/
+sudo xbps-install -Sy void-repo-nonfree void-repo-multilib void-repo-multilib-nonfree
 sudo xbps-install -Syu
 
 # Instalar los paquetes necesarios y recomendados
 sudo xbps-install -Sy \
 kde-plasma kde-baseapps qt5-wayland qt6-wayland plasma-wayland-protocols xorg-server-xwayland mesa-dri xf86-input-libinput NetworkManager \
-pipewire wireplumber alsa-utils fonts-roboto-ttf dejavu-fonts-ttf chromium-qt6
+pipewire wireplumber alsa-utils fonts-roboto-ttf dejavu-fonts-ttf chromium-qt6 bash-completion
 
-# instalar xf86-video-qxl para VM, habría que instalar xf86-video-<x> según la tarjeta de vídeo
-#sudo xbps-install -S xf86-video-qxl
-
-# Una mejora para la VM:
-#sudo xbps-install -S spice-vdagent
-#sudo ln -s /etc/sv/spice-vdagentd /var/service/
+# instalar guest tools según el hipervisor detectado
+SYS_VENDOR=$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)
+if echo "$SYS_VENDOR" | grep -qi "qemu\|red hat"; then
+    sudo xbps-install -Sy spice-vdagent
+    [ -e /var/service/spice-vdagentd ] || sudo ln -s /etc/sv/spice-vdagentd /var/service/
+elif echo "$SYS_VENDOR" | grep -qi "innotek\|virtualbox"; then
+    sudo xbps-install -Sy virtualbox-ose-guest
+    [ -e /var/service/vboxservice ] || sudo ln -s /etc/sv/vboxservice /var/service/
+elif echo "$SYS_VENDOR" | grep -qi "vmware"; then
+    sudo xbps-install -Sy open-vm-tools
+    [ -e /var/service/vmtoolsd ] || sudo ln -s /etc/sv/vmtoolsd /var/service/
+fi
 
 # Habilitar servicios
 sudo ln -s /etc/sv/dbus /var/service/

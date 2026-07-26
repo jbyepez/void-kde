@@ -77,7 +77,7 @@ sudo xbps-install -Sy \
 
 # Quitar servicios de red de terminal
 sudo sv down dhcpcd wpa_supplicant
-sudo rm /var/service/dhcpcd /var/service/wpa_supplicant
+sudo rm /var/service/dhcpcd /var/service/wpa_supplicant /etc/resolv.conf
 
 # Habilitar servicios para escritorio
 sudo ln -s /etc/sv/dbus /var/service/
